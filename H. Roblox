@@ -1,0 +1,276 @@
+local Players = game:GetService("Players")
+‎local RunService = game:GetService("RunService")
+‎local UserInputService = game:GetService("UserInputService")
+‎local Workspace = game:GetService("Workspace")
+‎
+‎local localPlayer = Players.LocalPlayer
+‎local camera = Workspace.CurrentCamera
+‎
+‎-- إعدادات حالة الخيارات
+‎local state = {
+‎DirectPlayer = false,
+‎NameAndTeam = false,
+‎MagicBullet = false,
+‎Minimized = false
+‎}
+‎
+‎-- إنشاء الواجهة
+‎local screenGui = Instance.new("ScreenGui")
+‎screenGui.Name = "SimpleControlUI"
+‎screenGui.ResetOnSpawn = false
+‎screenGui.Parent = localPlayer:WaitForChild("PlayerGui")
+‎
+‎local mainFrame = Instance.new("Frame")
+‎mainFrame.Name = "MainFrame"
+‎mainFrame.Size = UDim2.new(0, 260, 0, 220)
+‎mainFrame.Position = UDim2.new(0.5, -130, 0.5, -110)
+‎mainFrame.BackgroundColor3 = Color3.fromRGB(25, 27, 32)
+‎mainFrame.BorderSizePixel = 0
+‎mainFrame.Active = true
+‎mainFrame.Parent = screenGui
+‎
+‎local mainCorner = Instance.new("UICorner")
+‎mainCorner.CornerRadius = UDim.new(0, 8)
+‎mainCorner.Parent = mainFrame
+‎
+‎-- الشريط العلوي (للسحب + أزرار التصغير والإغلاق)
+‎local topBar = Instance.new("Frame")
+‎topBar.Name = "TopBar"
+‎topBar.Size = UDim2.new(1, 0, 0, 36)
+‎topBar.BackgroundColor3 = Color3.fromRGB(36, 39, 46)
+‎topBar.BorderSizePixel = 0
+‎topBar.Parent = mainFrame
+‎
+‎local topCorner = Instance.new("UICorner")
+‎topCorner.CornerRadius = UDim.new(0, 8)
+‎topCorner.Parent = topBar
+‎
+‎local titleLabel = Instance.new("TextLabel")
+‎titleLabel.Size = UDim2.new(1, -80, 1, 0)
+‎titleLabel.Position = UDim2.new(0, 10, 0, 0)
+‎titleLabel.BackgroundTransparency = 1
+‎titleLabel.Text = "لوحة التحكم"
+‎titleLabel.TextColor3 = Color3.fromRGB(240, 240, 240)
+‎titleLabel.TextSize = 14
+‎titleLabel.Font = Enum.Font.GothamBold
+‎titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+‎titleLabel.Parent = topBar
+‎
+‎local minBtn = Instance.new("TextButton")
+‎minBtn.Name = "MinimizeBtn"
+‎minBtn.Size = UDim2.new(0, 28, 0, 24)
+‎minBtn.Position = UDim2.new(1, -64, 0.5, -12)
+‎minBtn.BackgroundColor3 = Color3.fromRGB(60, 65, 75)
+‎minBtn.Text = "-"
+‎minBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+‎minBtn.TextSize = 16
+‎minBtn.Font = Enum.Font.GothamBold
+‎minBtn.Parent = topBar
+‎
+‎Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 5)
+‎
+‎local closeBtn = Instance.new("TextButton")
+‎closeBtn.Name = "CloseBtn"
+‎closeBtn.Size = UDim2.new(0, 28, 0, 24)
+‎closeBtn.Position = UDim2.new(1, -32, 0.5, -12)
+‎closeBtn.BackgroundColor3 = Color3.fromRGB(175, 55, 55)
+‎closeBtn.Text = "X"
+‎closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+‎closeBtn.TextSize = 14
+‎closeBtn.Font = Enum.Font.GothamBold
+‎closeBtn.Parent = topBar
+‎
+‎Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 5)
+‎
+‎-- حاوية الخيارات
+‎local bodyFrame = Instance.new("Frame")
+‎bodyFrame.Name = "BodyFrame"
+‎bodyFrame.Size = UDim2.new(1, -20, 1, -48)
+‎bodyFrame.Position = UDim2.new(0, 10, 0, 42)
+‎bodyFrame.BackgroundTransparency = 1
+‎bodyFrame.Parent = mainFrame
+‎
+‎local listLayout = Instance.new("UIListLayout")
+‎listLayout.Padding = UDim.new(0, 8)
+‎listLayout.FillDirection = Enum.FillDirection.Vertical
+‎listLayout.Parent = bodyFrame
+‎
+‎-- دالة إنشاء زر خيار (Toggle)
+‎local function createToggle(keyName, displayText)
+‎local btn = Instance.new("TextButton")
+‎btn.Name = keyName .. "Btn"
+‎btn.Size = UDim2.new(1, 0, 0, 38)
+‎btn.BackgroundColor3 = Color3.fromRGB(45, 49, 58)
+‎btn.Text = displayText .. ": متوقف"
+‎btn.TextColor3 = Color3.fromRGB(220, 220, 220)
+‎btn.TextSize = 13
+‎btn.Font = Enum.Font.GothamSemibold
+‎btn.Parent = bodyFrame
+‎
+‎Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+‎
+‎btn.MouseButton1Click:Connect(function()
+‎state[keyName] = not state[keyName]
+‎if state[keyName] then
+‎btn.Text = displayText .. ": مفعّل"
+‎btn.BackgroundColor3 = Color3.fromRGB(46, 125, 80)
+‎else
+‎btn.Text = displayText .. ": متوقف"
+‎btn.BackgroundColor3 = Color3.fromRGB(45, 49, 58)
+‎end
+‎end)
+‎
+‎return btn
+‎end
+‎
+‎createToggle("DirectPlayer", "1. Direct Player")
+‎createToggle("NameAndTeam", "2. Name Player & Team")
+‎createToggle("MagicBullet", "3. Magic Bullet")
+‎
+‎-- سحب النافذة بالماوس أو اللمس
+‎do
+‎local dragging = false
+‎local dragStart = Vector2.zero
+‎local startPos = UDim2.new()
+‎
+‎topBar.InputBegan:Connect(function(input)
+‎if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+‎dragging = true
+‎dragStart = input.Position
+‎startPos = mainFrame.Position
+‎end
+‎end)
+‎
+‎UserInputService.InputChanged:Connect(function(input)
+‎if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+‎local delta = input.Position - dragStart
+‎mainFrame.Position = UDim2.new(
+‎startPos.X.Scale,
+‎startPos.X.Offset + delta.X,
+‎startPos.Y.Scale,
+‎startPos.Y.Offset + delta.Y
+‎)
+‎end
+‎end)
+‎
+‎UserInputService.InputEnded:Connect(function(input)
+‎if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+‎dragging = false
+‎end
+‎end)
+‎end
+‎
+‎-- زر التصغير والتكبير
+‎minBtn.MouseButton1Click:Connect(function()
+‎state.Minimized = not state.Minimized
+‎if state.Minimized then
+‎bodyFrame.Visible = false
+‎mainFrame.Size = UDim2.new(0, 260, 0, 36)
+‎minBtn.Text = "+"
+‎else
+‎bodyFrame.Visible = true
+‎mainFrame.Size = UDim2.new(0, 260, 0, 220)
+‎minBtn.Text = "-"
+‎end
+‎end)
+‎
+‎-- زر الإغلاق
+‎closeBtn.MouseButton1Click:Connect(function()
+‎state.DirectPlayer = false
+‎state.NameAndTeam = false
+‎state.MagicBullet = false
+‎screenGui:Destroy()
+‎end)
+‎
+‎-- دالة مساعدة لإيجاد أقرب لاعب آخر
+‎local function getClosestPlayer()
+‎local myChar = localPlayer.Character
+‎local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+‎if not myRoot then return nil end
+‎
+‎local closestPlayer = nil
+‎local shortestDist = math.huge
+‎
+‎for _, plr in ipairs(Players:GetPlayers()) do
+‎if plr ~= localPlayer and plr.Character then
+‎local root = plr.Character:FindFirstChild("HumanoidRootPart")
+‎local hum = plr.Character:FindFirstChildOfClass("Humanoid")
+‎if root and hum and hum.Health > 0 then
+‎local dist = (root.Position - myRoot.Position).Magnitude
+‎if dist < shortestDist then
+‎shortestDist = dist
+‎closestPlayer = plr
+‎end
+‎end
+‎end
+‎end
+‎
+‎return closestPlayer
+‎end
+‎
+‎-- تحديث الاسم والفريق فوق اللاعبين (Name Player & Team)
+‎local function updateNameAndTeam()
+‎for _, plr in ipairs(Players:GetPlayers()) do
+‎if plr ~= localPlayer and plr.Character then
+‎local head = plr.Character:FindFirstChild("Head")
+‎local existingTag = head and head:FindFirstChild("PlayerInfoTag")
+‎
+‎if state.NameAndTeam and head then
+‎if not existingTag then
+‎local billboard = Instance.new("BillboardGui")
+‎billboard.Name = "PlayerInfoTag"
+‎billboard.Size = UDim2.new(0, 180, 0, 40)
+‎billboard.StudsOffset = Vector3.new(0, 2.5, 0)
+‎billboard.AlwaysOnTop = true
+‎billboard.Parent = head
+‎
+‎local label = Instance.new("TextLabel")
+‎label.Size = UDim2.new(1, 0, 1, 0)
+‎label.BackgroundTransparency = 1
+‎label.TextStrokeTransparency = 0.2
+‎label.TextSize = 13
+‎label.Font = Enum.Font.GothamBold
+‎label.Parent = billboard
+‎existingTag = billboard
+‎end
+‎
+‎local label = existingTag:FindFirstChildOfClass("TextLabel")
+‎if label then
+‎local teamName = plr.Team and plr.Team.Name or "بدون فريق"
+‎label.Text = plr.Name .. " [" .. teamName .. "]"
+‎label.TextColor3 = plr.Team and plr.Team.TeamColor.Color or Color3.fromRGB(255, 255, 255)
+‎end
+‎elseif existingTag then
+‎existingTag:Destroy()
+‎end
+‎end
+‎end
+‎end
+‎
+‎-- منطق Direct Player و Magic Bullet
+‎RunService.RenderStepped:Connect(function()
+‎if not screenGui.Parent then return end
+‎
+‎updateNameAndTeam()
+‎
+‎local targetPlr = getClosestPlayer()
+‎local targetRoot = targetPlr and targetPlr.Character and targetPlr.Character:FindFirstChild("HumanoidRootPart")
+‎local targetHead = targetPlr and targetPlr.Character and targetPlr.Character:FindFirstChild("Head")
+‎
+‎-- 1. Direct Player: توجيه الشخصية أو الكاميرا مباشرة نحو أقرب لاعب
+‎if state.DirectPlayer and targetRoot then
+‎local myChar = localPlayer.Character
+‎local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+‎if myRoot then
+‎local lookTarget = Vector3.new(targetRoot.Position.X, myRoot.Position.Y, targetRoot.Position.Z)
+‎myRoot.CFrame = CFrame.lookAt(myRoot.Position, lookTarget)
+‎end
+‎end
+‎
+‎-- 2. Magic Bullet: تحديد الهدف الأقرب للتصويب عليه
+‎if state.MagicBullet and (targetHead or targetRoot) then
+‎local aimPart = targetHead or targetRoot
+‎-- هنا يُربط aimPart بنظام التصويب أو الـ RemoteEvent الخاص باللعبة حسب آليتها
+‎camera.CFrame = CFrame.lookAt(camera.CFrame.Position, aimPart.Position)
+‎end
+‎end)
