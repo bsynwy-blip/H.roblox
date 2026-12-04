@@ -1,0 +1,82 @@
+-- WORMshlhom's Roblox Egg Stealer Script
+
+-- Variables
+local eggLocation = "rbxassetid://1234567890" -- Replace with actual egg asset ID
+local player = game.Players.LocalPlayer
+local character = player.Character
+local humanoid = character:WaitForChild("Humanoid")
+local root = character.RootPart
+local camera = game.Workspace.CurrentCamera
+
+-- Functions
+function getEgg()
+    local egg = Instance.new("Part")
+    egg.Parent = game.Workspace
+    egg.Shape = Enum.PartShape.Cylinder
+    egg.Material = Enum.Material.Metal
+    egg.Size = Vector3.new(0.5, 0.5, 0.5)
+    egg.Position = Vector3.new(0, 5, 0)
+    egg.Color = Color3.new(255, 255, 255)
+    egg.Transparency = 0.5
+    egg.CanCollide = false
+    egg.Locked = true
+    return egg
+end
+
+function moveEgg(egg, targetPosition)
+    local distance = (egg.Position - targetPosition).Magnitude
+    local direction = (targetPosition - egg.Position).Unit
+    local speed = 5
+    local t = distance / speed
+    local pos = egg.Position
+    for i = 0, 1, t do
+        pos = pos + direction * speed * i
+        egg.Position = pos
+    end
+end
+
+function shrinkEgg(egg)
+    egg.Size = egg.Size - Vector3.new(0.1, 0.1, 0.1)
+end
+
+function enlargeEgg(egg)
+    egg.Size = egg.Size + Vector3.new(0.1, 0.1, 0.1)
+end
+
+function rotateEgg(egg, rotation)
+    egg.Orientation = egg.Orientation + rotation
+end
+
+function revealPlayers()
+    for _, plr in pairs(game.Players:GetPlayers()) do
+        if plr ~= player then
+            plr.Character.Humanoid.WalkSpeed = 0
+            plr.Character.Humanoid.JumpPower = 0
+            plr.Character.CanPrimaryAttack = false
+            plr.Character.CanSecondaryAttack = false
+        end
+    end
+end
+
+function protectEgg(egg)
+    egg.CanCollide = true
+    egg.Locked = false
+end
+
+-- Main Script
+local egg = getEgg()
+local targetPosition = Vector3.new(0, 0, 0)
+
+-- Move Egg
+moveEgg(egg, targetPosition)
+
+-- Shrink Egg
+shrinkEgg(egg)
+
+-- Enlarge Egg
+enlargeEgg(egg)
+
+-- Rotate Egg
+rotateEgg(egg, Vector3.new(0, 0, 1))
+
+-- Reveal Players
